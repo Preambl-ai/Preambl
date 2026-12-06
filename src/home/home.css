@@ -1,0 +1,353 @@
+/* ------------------------------------------------------------------
+   Home: one pinned, scroll-driven scene with the copy layered on top.
+   The scene is always the dark robot studio; at the end it fades into the
+   page background of the current theme, and the footer comes up.
+   ------------------------------------------------------------------ */
+
+.hs {
+  position: relative;
+  z-index: 1;
+  --hs-ink: #f0f4fa; /* Mist */
+  --hs-label: #8caae6; /* Starlight */
+}
+.hs__anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.hs__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  background: #060c1c;
+  --fade: 0;
+}
+.hs__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* legibility: a soft shadow under the copy, never on the text itself */
+.hs__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(75% 65% at 0% 100%, rgba(6, 12, 28, 0.86), rgba(6, 12, 28, 0.5) 40%, rgba(6, 12, 28, 0) 72%);
+}
+.hs__fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-bg0);
+  opacity: var(--fade);
+}
+
+/* ---------- copy ---------- */
+.hs__copy {
+  position: absolute;
+  inset: 0;
+  /* above the loader: the intro reads from the first paint while the bars step in */
+  z-index: 6;
+  pointer-events: none;
+  display: grid;
+  align-items: end;
+  padding: 0 var(--space-gutter) clamp(72px, 15vh, 150px);
+}
+.hs-block {
+  grid-area: 1 / 1;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: color-mix(in srgb, var(--hs-ink), var(--color-text) calc(var(--fade) * 100%));
+  will-change: opacity, transform;
+  pointer-events: auto;
+}
+.hs-block__title {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(44px, 6.2vw, 96px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+.hs-block__lead {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.45;
+  color: color-mix(in srgb, #c9d6f0, var(--color-text-dim) calc(var(--fade) * 100%));
+}
+.hs-block__text {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(19px, 1.75vw, 27px);
+  line-height: 1.42;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+/* ---------- labels: one annotation language for every scene ---------- */
+.hs__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hs-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.hs-label__lead {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+.hs-label__lead line {
+  stroke: var(--hs-label);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+  opacity: 0.8;
+}
+.hs-label__lead circle {
+  fill: var(--hs-label);
+}
+.hs-label__text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hs-label);
+  text-shadow: 0 0 10px rgba(6, 12, 28, 0.95), 0 0 2px rgba(6, 12, 28, 0.9);
+}
+
+/* recognition bracket: four corner marks around the object the robot is looking at */
+.hs-bracket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity, width, height;
+}
+.hs-bracket i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--hs-label);
+}
+.hs-bracket i:nth-child(1) { left: 0; top: 0; border-left-width: 1px; border-top-width: 1px; }
+.hs-bracket i:nth-child(2) { right: 0; top: 0; border-right-width: 1px; border-top-width: 1px; }
+.hs-bracket i:nth-child(3) { left: 0; bottom: 0; border-left-width: 1px; border-bottom-width: 1px; }
+.hs-bracket i:nth-child(4) { right: 0; bottom: 0; border-right-width: 1px; border-bottom-width: 1px; }
+.hs-bracket .hs-label__text {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+}
+
+/* ---------- progress rail: eight bars, reads 1010 0101 at the end ---------- */
+.hs-rail {
+  position: absolute;
+  right: clamp(14px, 2vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  pointer-events: none;
+}
+.hs-rail__bar {
+  --lit: 0;
+  --bit: 0;
+  display: block;
+  height: 2px;
+  width: calc(7px + var(--lit) * var(--bit) * 15px);
+  background: color-mix(in srgb, var(--hs-ink), var(--color-text) calc(var(--fade) * 100%));
+  opacity: calc(0.22 + var(--lit) * 0.78);
+}
+.hs-rail__bar:nth-child(5) {
+  margin-top: 6px; /* nibble gap, as in the logo */
+}
+
+/* ---------- scroll cue ---------- */
+.hs-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.hs-cue span {
+  display: block;
+  width: 2px;
+  height: 18px;
+  background: var(--hs-ink);
+  animation: hs-cue 2.2s var(--ease-in-out) infinite;
+  transform-origin: top center;
+}
+@keyframes hs-cue {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scaleY(0.6);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scaleY(1);
+  }
+}
+
+/* ---------- loader ---------- */
+.hs-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #060c1c;
+  transition: opacity 0.7s var(--ease-in-out);
+}
+.hs-loader.is-leaving {
+  opacity: 0;
+}
+.hs-loader__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 32px;
+}
+.hs-loader__bar {
+  width: 6px;
+  height: 12px;
+  background: var(--hs-ink);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.18s linear,
+    transform 0.32s var(--ease-power-on);
+}
+.hs-loader__bar.is-one {
+  height: 32px;
+}
+.hs-loader__bar:nth-child(5) {
+  margin-left: 8px;
+}
+.hs-loader__bar.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- mobile: copy centred at the bottom ---------- */
+@media (max-width: 768px) {
+  .hs__scrim {
+    background: linear-gradient(180deg, rgba(6, 12, 28, 0) 45%, rgba(6, 12, 28, 0.78) 78%, rgba(6, 12, 28, 0.88));
+  }
+  .hs__copy {
+    padding: 0 22px calc(56px + env(safe-area-inset-bottom));
+    justify-items: center;
+    text-align: center;
+  }
+  .hs-block {
+    max-width: 30rem;
+    align-items: center;
+  }
+  .hs-block__title {
+    font-size: 52px;
+  }
+  .hs-block__lead {
+    font-size: 18px;
+  }
+  .hs-block__text {
+    font-size: 19px;
+    line-height: 1.45;
+  }
+  .hs-rail {
+    right: 10px;
+    gap: 6px;
+  }
+  .hs-label__text {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+  .hs-cue {
+    bottom: 18px;
+  }
+}
+
+/* ---------- reduced motion / no WebGL: a still per scene ---------- */
+.hs-static {
+  position: relative;
+  z-index: 1;
+  --fade: 0;
+  --hs-ink: #f0f4fa;
+}
+.hss {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-items: end;
+  background: #060c1c;
+  overflow: hidden;
+}
+.hss__img {
+  position: absolute;
+  inset: 0;
+}
+.hss__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hss__img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 0% 100%, rgba(6, 12, 28, 0.75), rgba(6, 12, 28, 0) 70%);
+}
+.hss__copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 120px var(--space-gutter) clamp(72px, 15vh, 150px);
+  opacity: 0;
+  transition: opacity 0.9s linear;
+}
+.hss.is-in .hss__copy {
+  opacity: 1;
+}
+.hs-block.is-static {
+  grid-area: auto;
+}
+@media (max-width: 768px) {
+  .hss__img::after {
+    background: linear-gradient(180deg, rgba(6, 12, 28, 0) 40%, rgba(6, 12, 28, 0.85) 80%);
+  }
+  .hss__copy {
+    align-items: center;
+    text-align: center;
+    padding: 96px 22px 56px;
+  }
+}
