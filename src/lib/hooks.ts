@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 
 function useMediaQuery(query: string, fallback = false) {
   const subscribe = (cb: () => void) => {
@@ -15,28 +15,7 @@ export function usePrefersReducedMotion() {
   return useMediaQuery('(prefers-reduced-motion: reduce)')
 }
 
-/** Coarse pointer or narrow viewport → lighter scene settings. */
+/** Narrow viewport: the chip stacks its callouts one at a time. */
 export function useIsMobile() {
-  const coarse = useMediaQuery('(pointer: coarse)')
-  const narrow = useMediaQuery('(max-width: 768px)')
-  return coarse || narrow
-}
-
-let webglCache: boolean | null = null
-export function detectWebGL(): boolean {
-  if (webglCache !== null) return webglCache
-  try {
-    const c = document.createElement('canvas')
-    const gl = c.getContext('webgl2') || c.getContext('webgl')
-    webglCache = !!gl
-  } catch {
-    webglCache = false
-  }
-  return webglCache
-}
-
-export function useWebGL() {
-  const [ok, setOk] = useState<boolean | null>(null)
-  useEffect(() => setOk(detectWebGL()), [])
-  return ok
+  return useMediaQuery('(max-width: 820px)')
 }

@@ -4,21 +4,24 @@ import './Button.css'
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'ghost'
+  size?: 'sm' | 'md'
   to?: string
   href?: string
+  /** Trailing glyph; defaults to a chevron. */
+  icon?: ReactNode
   children: ReactNode
 }
 
-export default function Button({ variant = 'primary', to, href, children, className = '', ...rest }: Props) {
-  const cls = `btn btn--${variant} ${className}`
+export default function Button({ variant = 'primary', size = 'md', to, href, icon = '›', children, className = '', ...rest }: Props) {
+  const cls = `btn btn--${variant} btn--${size} ${className}`
   const inner = (
     <>
-      <span className="btn__corner btn__corner--tl" />
-      <span className="btn__corner btn__corner--br" />
       <span className="btn__label">{children}</span>
-      <span className="btn__arrow" aria-hidden>
-        →
-      </span>
+      {icon ? (
+        <span className="btn__icon" aria-hidden>
+          {icon}
+        </span>
+      ) : null}
     </>
   )
   if (to)

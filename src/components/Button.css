@@ -1,55 +1,56 @@
 .btn {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 22px;
-  font-family: var(--font-mono);
+  gap: 10px;
+  font-family: var(--mono);
   font-size: 12px;
-  letter-spacing: 0.18em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1;
-  color: var(--color-text);
-  border: 1px solid var(--color-accent);
-  background: transparent;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  white-space: nowrap;
   transition:
-    border-color var(--dur-fast) var(--ease-power-on),
-    background var(--dur-fast) var(--ease-power-on),
-    color var(--dur-fast) var(--ease-power-on);
+    background-color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    color 0.25s var(--ease);
 }
-.btn:hover {
-  border-color: var(--color-accent-hi);
-  background: rgba(74, 134, 229, 0.14);
+.btn--md {
+  height: 40px;
+  padding: 0 14px;
+}
+.btn--sm {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11px;
 }
 .btn--primary {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-bg0);
+  background: #fff;
+  color: #000;
 }
 .btn--primary:hover {
-  background: var(--color-accent-hi);
-  border-color: var(--color-accent-hi);
+  background: var(--g1);
 }
 .btn--ghost {
-  background: transparent;
+  background: var(--s2);
+  color: var(--fg);
+  border-color: var(--line-2);
 }
-.btn__arrow {
-  transition: transform var(--dur-fast) var(--ease-power-on);
-  color: currentColor;
+.btn--ghost:hover {
+  background: var(--s3);
+  border-color: rgba(255, 255, 255, 0.28);
 }
-.btn:hover .btn__arrow {
-  transform: translateX(4px);
+.btn__icon {
+  font-size: 1.25em;
+  line-height: 0;
+  transform: translateY(-0.04em);
+  transition: transform 0.25s var(--ease);
 }
-.btn__corner {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--color-amber);
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-power-on);
+.btn:hover .btn__icon {
+  transform: translate(2px, -0.04em);
 }
-.btn__corner--tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
-.btn__corner--br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
-.btn:hover .btn__corner {
-  opacity: 1;
+.btn:focus-visible {
+  outline: 2px solid var(--lavender);
+  outline-offset: 2px;
 }

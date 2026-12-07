@@ -43,19 +43,17 @@ export default function ContactModal() {
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="contact-title" data-lenis-prevent>
       <button className="modal__backdrop" aria-label="Close" onClick={() => setOpen(false)} />
       <div className="modal__panel">
-        <span className="modal__corner tl" />
-        <span className="modal__corner br" />
         <div className="modal__head">
-          <button className="modal__close mono" onClick={() => setOpen(false)}>
-            close ×
+          <span className="tag">Contact</span>
+          <button className="modal__close" onClick={() => setOpen(false)}>
+            Close ×
           </button>
         </div>
         <div className="modal__sent">
-          <span className="mono">Under construction</span>
-          <h3 id="contact-title" className="h2">
+          <h3 id="contact-title" className="modal__title">
             This page is still being built.
           </h3>
-          <p className="body">In the meantime, here is the co-founder's email. We read everything.</p>
+          <p className="modal__body">In the meantime, here is the co-founder's email. We read everything.</p>
           <a className="modal__email" href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>

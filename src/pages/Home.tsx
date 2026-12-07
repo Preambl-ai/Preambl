@@ -1,9 +1,22 @@
-import { usePrefersReducedMotion } from '@/lib/hooks'
-import HomeScene from '@/home/HomeScene'
-import HomeStatic from '@/home/HomeStatic'
+import { useRef } from 'react'
+import Hero from '@/landing/Hero'
+import Story from '@/landing/Story'
+import ChipStack from '@/landing/ChipStack'
+import Payoff from '@/landing/Payoff'
+import Start from '@/landing/Start'
+import { useRevealAll } from '@/landing/reveal'
+import '@/landing/landing.css'
 
-/** The whole homepage is one scroll-driven scene; reduced motion gets the same story as stills. */
 export default function Home() {
-  const reduced = usePrefersReducedMotion()
-  return <main>{reduced ? <HomeStatic withStills /> : <HomeScene />}</main>
+  const root = useRef<HTMLElement>(null)
+  useRevealAll(root)
+  return (
+    <main ref={root} className="home">
+      <Hero />
+      <Story />
+      <ChipStack />
+      <Payoff />
+      <Start />
+    </main>
+  )
 }

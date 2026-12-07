@@ -1,69 +1,102 @@
 .footer {
   position: relative;
-  border-top: 1px solid var(--color-line);
-  padding-top: 64px;
   overflow: hidden;
-  background: var(--color-bg0);
+  background: #000;
+  border-top: 1px solid var(--line-soft);
+  padding-top: clamp(48px, 7vw, 96px);
 }
-.footer__die {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 260px;
-  pointer-events: none;
-  mask-image: linear-gradient(180deg, transparent, #000 70%);
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 70%);
-}
-.footer__inner {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 32px;
-  align-items: start;
-  padding-bottom: 48px;
+.footer__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 40px;
+  flex-wrap: wrap;
 }
 .footer__brand {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  gap: 16px;
 }
-.footer__links {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-dim);
+.footer__brand .brand__mark {
+  width: 34px;
 }
-.footer__links a,
-.footer__links button {
-  text-align: left;
-  transition: color var(--dur-fast);
+.footer__brand .brand__word {
+  height: 20px;
 }
-.footer__links a:hover,
-.footer__links button:hover {
-  color: var(--color-text);
+.footer__tag {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--g3);
 }
-.footer__contact a {
-  text-transform: none;
-  letter-spacing: 0.04em;
-  color: var(--color-text-dim);
+.footer__col {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 160px;
 }
-.footer__contact a:hover {
-  color: var(--color-amber);
+.footer__col .label {
+  margin-bottom: 4px;
 }
-.footer__legal {
+.footer__col a,
+.footer__col button {
+  font-size: 14px;
+  color: var(--g2);
+  transition: color 0.2s var(--ease);
+}
+.footer__col a:hover,
+.footer__col button:hover {
+  color: #fff;
+}
+
+/* The wordmark set huge, sitting in a violet glow that is printed in dots */
+.footer__giant {
   position: relative;
+  margin-top: clamp(40px, 6vw, 80px);
+  height: clamp(150px, 21vw, 330px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+.footer__giant span {
+  position: relative;
+  font-family: var(--serif);
+  font-size: clamp(130px, 25vw, 400px);
+  line-height: 0.74;
+  letter-spacing: -0.02em;
+  color: #f2f2f2;
+  transform: translateY(6%);
+}
+.footer__glow,
+.footer__dots {
+  position: absolute;
+  inset: 0 -6% 0;
+  background:
+    radial-gradient(34% 80% at 30% 100%, rgba(139, 124, 246, 0.95), transparent 72%),
+    radial-gradient(30% 70% at 60% 100%, rgba(110, 84, 230, 0.85), transparent 72%),
+    radial-gradient(26% 60% at 86% 100%, rgba(224, 122, 74, 0.6), transparent 72%);
+}
+.footer__glow {
+  opacity: 0.35;
+}
+.footer__dots::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><path d='M0 0H4V4H0Z M2 1.1A0.9 0.9 0 1 0 2 2.9A0.9 0.9 0 1 0 2 1.1Z' fill='%23060607' fill-opacity='.9' fill-rule='evenodd'/></svg>") 0 0 / 4px 4px;
+}
+
+.footer__legal {
   display: flex;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding-block: 20px 28px;
-  border-top: 1px solid var(--color-line);
-}
-@media (max-width: 760px) {
-  .footer__inner {
-    grid-template-columns: 1fr;
-  }
+  padding-top: 18px;
+  padding-bottom: 22px;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--g3);
+  position: relative;
+  background: #000;
 }

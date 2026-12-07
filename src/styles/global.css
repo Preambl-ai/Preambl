@@ -1,3 +1,41 @@
+/* ------------------------------------------------------------------
+   Preambl: black page, soft greys, a violet glow with warm orange
+   at its edges. Geist for text, Geist Mono for labels.
+------------------------------------------------------------------- */
+:root {
+  --bg: #000;
+  --s1: #09090b;
+  --s2: #0d0e12;
+  --s3: #131418;
+  --s4: #1a1b20;
+
+  --fg: #ededed;
+  --g1: #d4d5da;
+  --g2: #a1a1aa;
+  --g3: #71717a;
+  --g4: #52525b;
+
+  --line: rgba(255, 255, 255, 0.1);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --line-soft: rgba(255, 255, 255, 0.06);
+
+  --violet: #8b7cf6;
+  --lavender: #b7a6ff;
+  --indigo: #818cf8;
+  --orange: #e07a4a;
+  --ember: #f26522;
+
+  --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --serif: 'Instrument Serif', Georgia, serif;
+
+  --gutter: clamp(20px, 4vw, 64px);
+  --maxw: 1320px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -7,8 +45,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: auto;
+  background: var(--bg);
 }
-
 html.lenis,
 html.lenis body {
   height: auto;
@@ -25,80 +63,27 @@ html.lenis body {
 
 body {
   margin: 0;
-  background: var(--color-bg0);
-  color: var(--color-text);
-  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
   font-weight: 400;
+  font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  overflow-x: clip; /* clip, not hidden: hidden makes body a scroll box and breaks the sticky home scene */
+  overflow-x: clip; /* clip, not hidden: hidden would make body a scroll box and break the sticky chip */
 }
 
 #root {
   min-height: 100vh;
   position: relative;
-  z-index: 1;
-}
-
-/* ---------- silk: the soft material layer behind the page ---------- */
-.silk {
-  position: fixed;
-  inset: -8%;
-  z-index: 0;
-  pointer-events: none;
-  background: var(--color-bg0) url('/silk.webp') 70% 30% / cover no-repeat;
-  filter: saturate(1.3);
-  animation: silk-drift 70s ease-in-out infinite alternate;
-  will-change: transform;
-}
-/* The light falls away to one side: text sits in the dark left, silk shows on the right */
-.silk::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--color-bg0) 8%, rgba(var(--overlay-rgb), 0.78) 40%, rgba(var(--overlay-rgb), 0.2) 100%),
-    linear-gradient(180deg, rgba(var(--overlay-rgb), 0.5), rgba(var(--overlay-rgb), 0.1) 40%, rgba(var(--overlay-rgb), 0.55));
-}
-/* Film grain over the silk only, so type and shapes stay crisp */
-.silk::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url('/grain.png') 0 0 / 256px 256px;
-  opacity: 0.1;
-  mix-blend-mode: overlay;
-}
-/* Light theme: pale silk, softer grain */
-[data-theme='light'] .silk {
-  background-image: url('/silk-light.webp');
-  filter: none;
-}
-[data-theme='light'] .silk::after {
-  opacity: 0.06;
-}
-/* Smooth fade when the theme flips */
-body,
-.silk,
-.hero,
-.hero__pin {
-  transition: background-color 0.5s var(--ease-power-on);
-}
-@keyframes silk-drift {
-  from { transform: translate3d(-1.5%, 0.8%, 0) scale(1); }
-  to   { transform: translate3d(1.5%, -0.8%, 0) scale(1.05); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .silk { animation: none; }
 }
 
 a {
   color: inherit;
   text-decoration: none;
 }
-
 button {
   font: inherit;
   color: inherit;
@@ -107,217 +92,164 @@ button {
   padding: 0;
   cursor: pointer;
 }
-
 h1,
 h2,
 h3,
 p {
   margin: 0;
 }
-
+img,
+svg {
+  display: block;
+}
 ::selection {
-  background: rgba(74, 134, 229, 0.4);
-  color: var(--color-text);
+  background: rgba(139, 124, 246, 0.45);
+  color: #fff;
 }
-
 :focus-visible {
-  outline: 1px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-/* ---------- type scale ---------- */
-h1,
-h2,
-h3,
-.display,
-.h1,
-.h2 {
-  font-family: var(--font-heading);
-}
-.display {
-  font-weight: 500;
-  font-size: clamp(40px, 7vw, 112px);
-  line-height: 0.96;
-  letter-spacing: -0.02em;
-}
-.h1 {
-  font-weight: 500;
-  font-size: clamp(30px, 4vw, 56px);
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-}
-.h2 {
-  font-weight: 500;
-  font-size: clamp(24px, 2.6vw, 36px);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-.lead {
-  font-size: clamp(17px, 1.35vw, 21px);
-  line-height: 1.55;
-  color: var(--color-text-dim);
-  font-weight: 400;
-}
-.body {
-  font-size: clamp(15px, 1.1vw, 17px);
-  line-height: 1.65;
-  color: var(--color-text-dim);
-  font-weight: 400;
-}
-.mono {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-text-mute);
-  font-weight: 400;
-}
-.mono-hi {
-  color: var(--color-accent);
+  outline: 2px solid var(--lavender);
+  outline-offset: 2px;
 }
 
 /* ---------- layout ---------- */
 .container {
   width: 100%;
-  max-width: var(--space-max-w);
-  margin-inline: auto;
-  padding-inline: var(--space-gutter);
+  max-width: calc(var(--maxw) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
 }
-.section {
-  position: relative;
-  z-index: 1;
-  padding-block: var(--space-section-y);
+
+/* ---------- type ---------- */
+.h-hero {
+  font-size: clamp(42px, 5vw, 92px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #fff;
 }
-.section-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(32px, 6vw, 96px);
+.h-xl {
+  font-size: clamp(34px, 3.6vw, 66px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  color: #fff;
+}
+.h-md {
+  font-size: clamp(18px, 1.45vw, 24px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: #fff;
+}
+.lead {
+  font-size: clamp(15px, 1.12vw, 18px);
+  line-height: 1.55;
+  color: var(--g2);
+}
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--g2);
+}
+/* Small bordered mono chip, e.g. LAYER 01 */
+.tag {
+  display: inline-flex;
   align-items: center;
-}
-.section-grid.reverse > :first-child {
-  order: 2;
-}
-@media (max-width: 900px) {
-  .section-grid,
-  .section-grid.reverse {
-    grid-template-columns: 1fr;
-  }
-  .section-grid.reverse > :first-child {
-    order: 0;
-  }
-}
-.copy {
-  max-width: var(--space-max-text);
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-.copy .h1 {
-  text-wrap: balance;
+  height: 22px;
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--g1);
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.03);
 }
 
-/* Reveal: elements start dark and "power on" */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  will-change: opacity, transform;
-}
-.reveal.is-on {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--dur-reveal) var(--ease-power-on),
-    transform var(--dur-reveal) var(--ease-power-on);
-}
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Glow helpers */
-
-/* SVG graphic frame shared by all educational graphics */
-.graphic {
+/* ---------- surfaces ---------- */
+.card {
   position: relative;
-  width: 100%;
-  border: 1px solid var(--color-line);
-  background: var(--color-bg2);
+  background: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   overflow: hidden;
-  transform: perspective(1100px) rotateX(0deg) rotateY(0deg) scale(1);
-  transition:
-    transform 0.55s var(--ease-power-on),
-    border-color 0.3s,
-    box-shadow 0.55s var(--ease-power-on);
 }
-/* Hover: grow and lean toward the cursor; transitions shorten so it follows the pointer */
-.graphic.is-hover {
-  z-index: 5;
-  border-color: var(--color-line-hi);
-  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.07);
-  transition:
-    transform 0.14s ease-out,
-    border-color 0.3s,
-    box-shadow 0.3s;
-  box-shadow: 0 24px 60px rgba(3, 6, 14, 0.55);
+
+/* Violet and orange light printed as a 4px dot screen. Pair with .haze for the soft version. */
+.dots,
+.haze {
+  position: absolute;
+  pointer-events: none;
+  background:
+    radial-gradient(45% 75% at 28% 100%, rgba(139, 124, 246, 0.95), transparent 72%),
+    radial-gradient(40% 70% at 62% 100%, rgba(110, 84, 230, 0.75), transparent 72%),
+    radial-gradient(36% 60% at 92% 100%, rgba(224, 122, 74, 0.7), transparent 72%);
 }
-/* soft light under the cursor */
-.graphic::after {
+/* a dark lattice with round holes laid over the light, so it reads as printed dots */
+.dots::after {
   content: '';
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><path d='M0 0H4V4H0Z M2 1.1A0.9 0.9 0 1 0 2 2.9A0.9 0.9 0 1 0 2 1.1Z' fill='%23060607' fill-opacity='.9' fill-rule='evenodd'/></svg>") 0 0 / 4px 4px;
+}
+.haze {
+  opacity: 0.3;
+}
+
+/* ---------- reveal on enter ---------- */
+[data-reveal] {
   opacity: 0;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(140, 170, 230, 0.1), transparent 60%);
-  transition: opacity 0.4s;
+  transform: translateY(18px);
+  transition:
+    opacity 1s var(--ease),
+    transform 1s var(--ease);
+  transition-delay: var(--d, 0s);
 }
-.graphic.is-hover::after {
+[data-reveal].is-in {
   opacity: 1;
+  transform: none;
 }
-@media (prefers-reduced-motion: reduce), (hover: none) {
-  .graphic.is-hover {
+/* Headings come in word by word */
+.words > span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em);
+  filter: blur(8px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease),
+    filter 0.9s var(--ease);
+  transition-delay: calc(var(--i) * 55ms + var(--d, 0s));
+}
+.words.is-in > span {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  .words > span {
+    opacity: 1;
     transform: none;
-    box-shadow: none;
+    filter: none;
+    transition: none;
   }
-}
-.graphic svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.graphic .corner {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-color: var(--color-line-hi);
-  border-style: solid;
-  border-width: 0;
-}
-.graphic .corner.tl { top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; }
-.graphic .corner.tr { top: -1px; right: -1px; border-top-width: 1px; border-right-width: 1px; }
-.graphic .corner.bl { bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; }
-.graphic .corner.br { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; }
-.graphic .tag {
-  position: absolute;
-  top: 10px;
-  left: 12px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-text-mute);
-}
-.graphic .tag b {
-  font-weight: 400;
-  color: var(--color-accent);
 }
 
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip: rect(0, 0, 0, 0);
   white-space: nowrap;
+  border: 0;
 }
