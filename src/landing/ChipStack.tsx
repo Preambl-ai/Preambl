@@ -37,9 +37,9 @@ const LAYERS: { id: string; tag: string; name: string; lead: string; text: strin
   {
     id: 'lid',
     tag: 'Layer 04',
-    name: 'Package',
-    lead: 'The part you can hold.',
-    text: 'A black plastic case protects the silicon and carries the Preambl mark.',
+    name: 'The chip',
+    lead: 'Each chip is built around one model.',
+    text: 'Everything the model needs to run is inside this one part.',
     side: 'right',
   },
 ]

@@ -129,18 +129,6 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.hero__row {
-  margin-top: 44px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--g1);
-}
 @media (prefers-reduced-motion: reduce) {
   .hero__haze { animation: none; }
 }

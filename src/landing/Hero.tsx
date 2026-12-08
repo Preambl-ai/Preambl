@@ -46,11 +46,6 @@ export default function Hero() {
             See inside the chip
           </Button>
         </div>
-        <div className="hero__row" data-reveal style={d(0.65)}>
-          <span className="label">Starting with</span>
-          <span>Image classification</span>
-          <span>FPGA</span>
-        </div>
       </div>
     </section>
   )
