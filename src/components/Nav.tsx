@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { scrollToTarget } from '@/lib/lenis'
+import AppsMenu from './AppsMenu'
 import Brand from './Brand'
 import Button from './Button'
 import { openContact } from './contact'
@@ -26,9 +27,10 @@ export default function Nav() {
         <div className="nav__bar">
           <Brand />
           <nav className="nav__links" aria-label="Primary">
-            <a href="/#technology" onClick={goTechnology} className="nav__link">
+            <a href="/#technology" onClick={goTechnology} className="nav__link nav__link--tech">
               Technology
             </a>
+            <AppsMenu />
           </nav>
           <div className="nav__end">
             <Button size="sm" onClick={() => openContact()}>

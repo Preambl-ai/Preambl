@@ -6,6 +6,10 @@
     "/": {
       "title": "Preambl | AI Inference Hardware",
       "description": "Preambl develops hardware for fast, efficient AI inference, starting with FPGA-based image classification."
+    },
+    "/applications/robotics": {
+      "title": "Robotics | Preambl",
+      "description": "Where a Preambl chip fits inside a robot, and what it changes."
     }
   }
 }

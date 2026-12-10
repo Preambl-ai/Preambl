@@ -3,7 +3,6 @@ import Hero from '@/landing/Hero'
 import Story from '@/landing/Story'
 import ChipStack from '@/landing/ChipStack'
 import Payoff from '@/landing/Payoff'
-import Start from '@/landing/Start'
 import { useRevealAll } from '@/landing/reveal'
 import '@/landing/landing.css'
 
@@ -16,7 +15,6 @@ export default function Home() {
       <Story />
       <ChipStack />
       <Payoff />
-      <Start />
     </main>
   )
 }

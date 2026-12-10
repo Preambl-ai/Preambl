@@ -129,13 +129,13 @@ function FetchCard() {
 export default function Story() {
   return (
     <>
-      <Split label="01 · Inference" title="A Model Runs On A Chip." visual={<ClassifyCard />}>
+      <Split label="Inference" title="A Model Runs On A Chip." visual={<ClassifyCard />}>
         <p className="lead">
           When a robot or a camera looks at something and works out what it is, a model runs on a chip inside it. That step is called inference.
         </p>
         <p className="split__note">A device runs inference the whole time it is working, on the power it carries.</p>
       </Split>
-      <Split label="02 · Weights" title="The Weights Have To Move." visual={<FetchCard />} flip>
+      <Split label="Weights" title="The Weights Have To Move." visual={<FetchCard />} flip>
         <p className="lead">
           The model is stored in memory as a very large set of numbers called weights. To produce an answer, the processor reads them from
           memory over and over again.

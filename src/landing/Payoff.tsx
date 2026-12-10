@@ -92,7 +92,7 @@ export default function Payoff() {
       <div className="container">
         <div className="payoff__head">
           <p className="label" data-reveal>
-            04 · Signal path
+            Signal path
           </p>
           <h2 className="h-xl">
             <Words text="No Weights To Fetch." />

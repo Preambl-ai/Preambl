@@ -27,6 +27,12 @@
   font-size: 12px;
   color: var(--g3);
 }
+.footer__cols {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(32px, 5vw, 72px);
+  flex-wrap: wrap;
+}
 .footer__col {
   display: grid;
   gap: 10px;

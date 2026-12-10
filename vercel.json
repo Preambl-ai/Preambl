@@ -1,7 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/products", "destination": "/", "permanent": false },
-    { "source": "/products/", "destination": "/", "permanent": false }
+    {
+      "source": "/products",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/products/",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

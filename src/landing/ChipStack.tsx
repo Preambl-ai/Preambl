@@ -9,10 +9,9 @@ import { Words } from './reveal'
 type Side = 'left' | 'right'
 
 /** Bottom to top. Copy is conceptual on purpose: nothing here describes how the weights are built. */
-const LAYERS: { id: string; tag: string; name: string; lead: string; text: string; side: Side }[] = [
+const LAYERS: { id: string; name: string; lead: string; text: string; side: Side }[] = [
   {
     id: 'sub',
-    tag: 'Layer 01',
     name: 'Substrate',
     lead: 'Where signals come in and go out.',
     text: 'The input signal passes through the gates and the result comes out the other side.',
@@ -20,7 +19,6 @@ const LAYERS: { id: string; tag: string; name: string; lead: string; text: strin
   },
   {
     id: 'cir',
-    tag: 'Layer 02',
     name: 'Circuit',
     lead: 'Each weight is part of the circuit.',
     text: 'Nothing has to be loaded before the chip can compute.',
@@ -28,7 +26,6 @@ const LAYERS: { id: string; tag: string; name: string; lead: string; text: strin
   },
   {
     id: 'die',
-    tag: 'Layer 03',
     name: 'Die',
     lead: 'The silicon inside.',
     text: 'Preambl builds the weights into the chip itself.',
@@ -36,7 +33,6 @@ const LAYERS: { id: string; tag: string; name: string; lead: string; text: strin
   },
   {
     id: 'lid',
-    tag: 'Layer 04',
     name: 'The chip',
     lead: 'Each chip is built around one model.',
     text: 'Everything the model needs to run is inside this one part.',
@@ -256,7 +252,7 @@ export default function ChipStack() {
       <div className="chip__pin">
         <div className="container chip__head">
           <p className="label" data-reveal>
-            03 · The chip
+            The chip
           </p>
           <h2 id="chip-title" className="h-xl">
             <Words text="Inside A Preambl Chip" />
@@ -320,8 +316,7 @@ export default function ChipStack() {
           {LAYERS.map((L) => (
             <li key={L.id} className={`callout callout--${L.side}`} style={{ visibility: 'hidden' } as CSSProperties}>
               <div className="callout__head">
-                <span className="tag">{L.tag}</span>
-                <span className="callout__name">{L.name}</span>
+                <span className="tag">{L.name}</span>
               </div>
               <p className="callout__lead">{L.lead}</p>
               <p className="callout__text">{L.text}</p>

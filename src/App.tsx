@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { initLenis, getLenis } from './lib/lenis'
 import { ScrollTrigger } from './lib/gsap'
@@ -7,6 +7,9 @@ import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import PageMetadata from './components/PageMetadata'
+
+// The robotics page carries the 3D scene, so it loads only when someone opens it.
+const Robotics = lazy(() => import('./pages/Robotics'))
 
 export default function App() {
   const reduced = usePrefersReducedMotion()
@@ -38,6 +41,14 @@ export default function App() {
       <Nav />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route
+          path="/applications/robotics"
+          element={
+            <Suspense fallback={<div className="route-wait" />}>
+              <Robotics />
+            </Suspense>
+          }
+        />
         {/* Products page is gone; old links land on the home page */}
         <Route path="/products" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Home />} />
