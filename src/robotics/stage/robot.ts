@@ -19,7 +19,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { BEATS } from '../timeline'
 import { CHEST, FLOOR_Y, HEAD, MUG, TABLE } from './dims'
-import { col, glow, P, smootherstep, windowed } from './math'
+import { col, glow, P, smootherstep, windowed } from '@/story/stage/math'
 
 export interface Robot {
   group: Group

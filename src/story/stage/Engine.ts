@@ -1,16 +1,14 @@
 import {
   ACESFilmicToneMapping,
+  BackSide,
   BoxGeometry,
   BufferGeometry,
   DirectionalLight,
-  Float32BufferAttribute,
-  HalfFloatType,
-  HemisphereLight,
-  PointLight,
-  BackSide,
   DoubleSide,
+  Float32BufferAttribute,
   FrontSide,
   Group,
+  HalfFloatType,
   InstancedMesh,
   Material,
   Mesh,
@@ -40,22 +38,21 @@ import {
   ToneMappingMode,
   VignetteEffect,
 } from 'postprocessing'
-import { BEATS } from '../timeline'
-import { buildChip, type Chip } from './die'
-import { CHEST } from './dims'
-import { col, smoothstep } from './math'
-import { buildModule, type Module } from './module'
-import { Rig } from './rig'
-import { buildRobot, type Robot } from './robot'
-import { buildStudio, type Studio } from './studio'
-import { backdrop } from './textures'
+import { buildChip, type Chip, type ChipBeats } from './die'
+import type { Module } from './module'
+import { Rig, type Key } from './rig'
 
 export interface StageOptions {
   mobile: boolean
   /** Called once the first frames have been drawn. */
   onReady?: () => void
   /** Called every rendered frame with the progress shown, after the camera is placed. */
-  onFrame?: (p: number, stage: Stage) => void
+  onFrame?: (p: number, stage: Engine) => void
+}
+
+/** What a story page needs from its stage module: a class with the static `create`. */
+export interface StageClass {
+  create(canvas: HTMLCanvasElement, opts: StageOptions): Promise<Engine>
 }
 
 function isSoftwareRenderer(gl: WebGL2RenderingContext) {
@@ -72,44 +69,31 @@ const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
 /**
- * Where the key light comes from: high and front left for the robot, then lower and more
- * frontal once the camera is looking into the chest, where the board stands upright.
+ * The machinery every story shares: renderer, post-processing, shader warm-up, the chip that
+ * loads in the background, the eased progress and the frame loop. A story subclass builds its
+ * world (lights, the machine, the board frame holding the compute module) and lays it out
+ * for a progress value; the dive into the chip is the same in every story.
  */
-const CAVITY_LIGHT = 0.016
-const KEY_ROBOT = new Vector3(-0.5, 1, 0.7).normalize()
-const KEY_BOARD = new Vector3(-0.45, 0.62, 0.8).normalize()
-const HEMI = 0.95
-/** Low and raking for the inside of the die, so the cells cast long shadows across the rows. */
-const KEY_CHIP = new Vector3(-0.72, 0.58, 0.38).normalize()
-
-/**
- * One continuous dive. Everything nests around the die at the origin and the camera orbits a
- * single focus point, so each level of the story is already in view inside the one before it.
- * Lighting, post-processing and the camera's lens stay constant from start to end: only scale
- * changes, so there is nothing to cut between.
- */
-export class Stage {
+export abstract class Engine {
   readonly renderer: WebGLRenderer
   readonly scene = new Scene()
   readonly camera = new PerspectiveCamera(30, 1, 0.1, 100)
-  private composer: EffectComposer | null = null
-  private dof: DepthOfFieldEffect | null = null
-  private dofPass: EffectPass | null = null
-  private key!: DirectionalLight
-  /** a soft light inside the chest, on while it is open */
-  private cavityLight!: PointLight
-  private rig!: Rig
-  private portrait = false
-  robot!: Robot
-  studio!: Studio
+  protected composer: EffectComposer | null = null
+  protected dof: DepthOfFieldEffect | null = null
+  dofPass: EffectPass | null = null
+  /** the shadow-casting key light; it rides with the focus (see placeKey) */
+  protected key!: DirectionalLight
+  protected rig!: Rig
+  protected portrait = false
+  /** The board frame: the compute module and, once loaded, the chip. The die sits at its origin. */
+  protected board = new Group()
   module!: Module
-  /** Stands the board upright in the chest: board (x, y, z) -> world (x, -z, y). */
-  private boardFrame = new Group()
   chip: Chip | null = null
   /** World positions for the labels, refreshed every frame: 'module.memory', 'chip.weight', ... */
   readonly anchors: Record<string, Vector3> = {}
-  private keyDir = new Vector3()
-  private hemi!: HemisphereLight
+  /** Beyond this progress the chip is needed right away, even if that costs a frame. */
+  protected chipNeededAt = 0.6
+  protected bloomSettings = { threshold: 1.0, smoothing: 0.12, intensity: 0.7, radius: 0.6 }
   private chipState: 'none' | 'loading' | 'in' = 'none'
   private raf = 0
   private running = false
@@ -120,8 +104,8 @@ export class Stage {
   private lastNow = 0
   private startTime = performance.now()
   private idleId = 0
-  private disposed = false
-  private textures: Texture[] = []
+  protected disposed = false
+  protected textures: Texture[] = []
   readonly soft: boolean
   /** Progress as shown: follows the scroll with a short time constant, so every move eases. */
   private shown = -1
@@ -129,7 +113,20 @@ export class Stage {
   private pinned: number | null = null
   private tmp = new Vector3()
 
-  static async create(canvas: HTMLCanvasElement, opts: StageOptions) {
+  /** The lights, the world and the board frame (with the module in it). */
+  protected abstract buildWorld(): void
+  /** Camera keys for this screen shape. */
+  protected abstract cameraKeys(portrait: boolean): Key[]
+  /** The scroll windows the chip animates over. */
+  protected abstract readonly chipBeats: ChipBeats
+  /** Lays everything out for progress p at time t (seconds); dt is the frame time. */
+  protected abstract layout(p: number, t: number, dt: number): void
+
+  static async create<T extends Engine>(
+    this: new (canvas: HTMLCanvasElement, opts: StageOptions, context: WebGL2RenderingContext) => T,
+    canvas: HTMLCanvasElement,
+    opts: StageOptions,
+  ): Promise<T> {
     performance.mark('stage:start')
     const context = canvas.getContext('webgl2', {
       alpha: false,
@@ -142,9 +139,10 @@ export class Stage {
     })
     if (!context) throw new Error('WebGL 2 is not available')
     await nextTask()
-    const stage = new Stage(canvas, opts, context)
+    const stage = new this(canvas, opts, context)
     await nextTask()
-    stage.buildScene()
+    if (!stage.soft) stage.buildEnvironment()
+    stage.buildWorld()
     performance.mark('stage:scene')
     await nextTask()
     if (!stage.soft) stage.buildPost()
@@ -153,7 +151,7 @@ export class Stage {
     return stage
   }
 
-  private constructor(
+  constructor(
     readonly canvas: HTMLCanvasElement,
     readonly opts: StageOptions,
     context: WebGL2RenderingContext,
@@ -168,38 +166,6 @@ export class Stage {
     this.renderer.shadowMap.type = PCFShadowMap
   }
 
-  private buildScene() {
-    const { mobile } = this.opts
-    const bg = backdrop()
-    this.textures.push(bg)
-    this.scene.background = bg
-    if (!this.soft) this.buildEnvironment()
-
-    // the same three lights from the robot to the gates: they follow the focus and scale with it
-    this.hemi = new HemisphereLight(col('#6E6C7E'), col('#0E0E10'), HEMI)
-    this.scene.add(this.hemi)
-    const key = new DirectionalLight(col('#EEEEF0'), 2.6)
-    key.castShadow = !this.soft
-    key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048)
-    key.shadow.bias = -0.0004
-    this.scene.add(key, key.target)
-    this.key = key
-    const fill = new DirectionalLight(col('#838195'), 0.55)
-    fill.position.set(0.6, 0.35, -0.7)
-    this.scene.add(fill)
-    this.cavityLight = new PointLight(col('#E9E8EC'), 0, 0.6, 2)
-    this.cavityLight.position.set(0, CHEST.open.top - 0.014, CHEST.front - 0.016)
-    this.scene.add(this.cavityLight)
-
-    this.studio = buildStudio(mobile)
-    this.robot = buildRobot(mobile)
-    this.module = buildModule(mobile)
-    this.boardFrame.rotation.x = Math.PI / 2
-    this.boardFrame.add(this.module.group)
-    this.scene.add(this.studio.group, this.robot.group, this.boardFrame)
-    this.textures.push(...this.studio.textures, ...this.robot.textures, ...this.module.textures)
-  }
-
   private buildPost() {
     const { mobile } = this.opts
     this.composer = new EffectComposer(this.renderer, { frameBufferType: HalfFloatType, multisampling: mobile || this.dpr >= 2 ? 0 : 4 })
@@ -209,12 +175,21 @@ export class Stage {
       this.dofPass = new EffectPass(this.camera, this.dof)
       this.composer.addPass(this.dofPass)
     }
-    const bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.0, luminanceSmoothing: 0.12, intensity: 0.7, radius: 0.6 })
+    const b = this.bloomSettings
+    const bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: b.threshold, luminanceSmoothing: b.smoothing, intensity: b.intensity, radius: b.radius })
     const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC })
     const vignette = new VignetteEffect({ offset: 0.3, darkness: 0.45 })
     const noise = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false })
     noise.blendMode.opacity.value = mobile ? 0.07 : 0.09
     this.composer.addPass(new EffectPass(this.camera, bloom, tone, vignette, noise))
+  }
+
+  /** Adds the board frame (with the module already in it) wherever the story wants it. */
+  protected addModule(module: Module, parent: Object3D) {
+    this.module = module
+    this.board.add(module.group)
+    parent.add(this.board)
+    this.textures.push(...module.textures)
   }
 
   /* ---------------- start-up: compile everything off the main thread ---------------- */
@@ -372,7 +347,7 @@ export class Stage {
 
   private chipLoad: Promise<void> | null = null
 
-  /** The chip (die, cells, gates) joins the scene once its shaders have compiled in the background. */
+  /** The chip (die, cells, gates) joins the board once its shaders have compiled in the background. */
   private loadChip(async: boolean) {
     return (this.chipLoad ??= this.buildAndAddChip(async))
   }
@@ -380,12 +355,12 @@ export class Stage {
   private async buildAndAddChip(async: boolean) {
     if (this.disposed) return
     this.chipState = 'loading'
-    const chip = (this.chip ??= await buildChip(this.opts.mobile))
+    const chip = (this.chip ??= await buildChip(this.opts.mobile, this.chipBeats))
     if (this.disposed) return
     chip.setLayout(this.portrait)
     if (async) await this.compileInto(chip.group, chip.textures)
     if (this.disposed || chip.group.parent) return
-    this.boardFrame.add(chip.group)
+    this.board.add(chip.group)
     this.textures.push(...chip.textures)
     this.chipState = 'in'
   }
@@ -454,11 +429,11 @@ export class Stage {
   private scheduleChip(p: number) {
     if (this.chipState === 'in') return
     // the camera is about to need it: add it now, even if that costs a frame
-    if (p > 0.6) {
+    if (p > this.chipNeededAt) {
       if (this.chipState === 'none') void this.loadChip(false)
       else this.chipState = 'in' // a background load is running: let it finish adding without waiting
       if (this.chip && !this.chip.group.parent) {
-        this.boardFrame.add(this.chip.group)
+        this.board.add(this.chip.group)
         this.textures.push(...this.chip.textures)
       }
       return
@@ -480,7 +455,7 @@ export class Stage {
     const portrait = w / h < 1
     if (!this.rig || portrait !== this.portrait) {
       this.portrait = portrait
-      this.rig = new Rig(portrait)
+      this.rig = new Rig(this.cameraKeys(portrait))
       this.chip?.setLayout(portrait)
     }
   }
@@ -493,35 +468,16 @@ export class Stage {
     if (Math.abs(target - this.shown) < 1e-6) this.shown = target
     const p = this.shown
     this.scheduleChip(p)
+    this.layout(p, t, dt)
+    return p
+  }
 
-    const aspect = (this.canvas.clientWidth || 1) / (this.canvas.clientHeight || 1)
-    // a slow orbit while the intro is up, so the first frame is never still
-    const idle = 1 - smoothstep(0, 0.09, p)
-    const drift = 0.1 * Math.sin(t * 0.11) * idle + 0.012 * Math.sin(t * 0.23) * (1 - smoothstep(0.76, 0.8, p))
-    this.rig.apply(this.camera, p, aspect, drift)
+  /** The key light rides with the focus from `dir`, and its shadow box scales with what is in frame. */
+  protected placeKey(dir: Vector3) {
     const o = this.rig.out
-
-    this.robot.update(p, t)
-    // levels far larger than the frame step aside once they are well outside it
-    this.studio.group.visible = o.dist > 0.12
-    this.robot.group.visible = o.dist > 0.02
-    this.module.group.visible = o.dist > 0.0015
-    this.module.update(p, t)
-    this.chip?.update(p, t, o.dist)
-    this.updateAnchors()
-
-    // the key light rides with the focus, and its shadow box scales with what is in frame
     const k = this.key
-    this.cavityLight.intensity = CAVITY_LIGHT * smoothstep(BEATS.plate[0], BEATS.plate[1], p) * (1 - smoothstep(BEATS.lidOff[0], BEATS.lidOff[1], p))
-    this.keyDir
-      .copy(KEY_ROBOT)
-      .lerp(KEY_BOARD, smoothstep(BEATS.plate[0], BEATS.partLabels[0], p))
-      .lerp(KEY_CHIP, smoothstep(BEATS.stack[0], BEATS.rise[0], p))
-      .normalize()
-    // less sky inside the die, so the raking light's shadows read
-    this.hemi.intensity = HEMI * (1 - 0.45 * smoothstep(BEATS.stack[0], BEATS.rise[0], p))
     k.target.position.copy(o.focus)
-    k.position.copy(o.focus).addScaledVector(this.keyDir, o.dist * 3)
+    k.position.copy(o.focus).addScaledVector(dir, o.dist * 3)
     const sc = k.shadow.camera
     const half = o.dist * 0.9
     sc.left = -half
@@ -533,27 +489,26 @@ export class Stage {
     sc.updateProjectionMatrix()
     k.shadow.normalBias = o.dist * 0.0015
     k.target.updateMatrixWorld()
-
-    if (this.dof && this.dofPass) {
-      const coc = this.dof.cocMaterial
-      coc.adoptCameraSettings(this.camera)
-      coc.focusDistance = o.dist
-      coc.focusRange = o.dist * o.range
-      this.dof.bokehScale = o.bokeh
-      this.dofPass.enabled = o.bokeh > 0.05
-    }
-    return p
   }
 
-  private updateAnchors() {
-    this.boardFrame.updateMatrixWorld()
-    const put = (key: string, v: Vector3, local: boolean) => {
-      const out = (this.anchors[key] ??= new Vector3()).copy(v)
-      if (local) out.applyMatrix4(this.boardFrame.matrixWorld)
-    }
-    for (const [k, v] of Object.entries(this.module.anchors)) put('module.' + k, v, true)
-    if (this.chip?.group.parent) for (const [k, v] of Object.entries(this.chip.anchors)) put('chip.' + k, v, true)
-    put('robot.visor', this.robot.anchors.visor, false)
+  /** Depth of field follows the rig: focused on the focus point, with the key's blur and range. */
+  protected placeFocus() {
+    if (!this.dof || !this.dofPass) return
+    const o = this.rig.out
+    const coc = this.dof.cocMaterial
+    coc.adoptCameraSettings(this.camera)
+    coc.focusDistance = o.dist
+    coc.focusRange = o.dist * o.range
+    this.dof.bokehScale = o.bokeh
+    this.dofPass.enabled = o.bokeh > 0.05
+  }
+
+  /** Board and chip anchors, in world space. */
+  protected boardAnchors() {
+    this.board.updateMatrixWorld()
+    const m = this.board.matrixWorld
+    for (const [k, v] of Object.entries(this.module.anchors)) (this.anchors['module.' + k] ??= new Vector3()).copy(v).applyMatrix4(m)
+    if (this.chip?.group.parent) for (const [k, v] of Object.entries(this.chip.anchors)) (this.anchors['chip.' + k] ??= new Vector3()).copy(v).applyMatrix4(m)
   }
 
   private tick = (now: number) => {
@@ -586,7 +541,7 @@ export class Stage {
     }
   }
 
-  private draw() {
+  draw() {
     if (this.composer) this.composer.render()
     else this.renderer.render(this.scene, this.camera)
   }

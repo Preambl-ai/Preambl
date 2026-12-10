@@ -10,6 +10,10 @@
     "/applications/robotics": {
       "title": "Robotics | Preambl",
       "description": "Where a Preambl chip fits inside a robot, and what it changes."
+    },
+    "/applications/drones": {
+      "title": "Drones | Preambl",
+      "description": "Where a Preambl chip fits inside a drone, and what it changes."
     }
   }
 }

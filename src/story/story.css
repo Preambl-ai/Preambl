@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------
-   Robotics: one pinned, scroll-driven scene with the copy layered on top.
-   At the end the scene fades to black and the closing panel comes up.
+   Story pages (robotics, drones): one pinned, scroll-driven scene with the copy layered on top.
+   At the end the scene fades to black and the page continues into the footer.
    ------------------------------------------------------------------ */
 
 .hs {
@@ -143,7 +143,7 @@
   border-radius: 3px;
 }
 
-/* recognition bracket: four corner marks around the object the robot is looking at */
+/* recognition bracket: four corner marks around the object the machine is looking at */
 .hs-bracket {
   position: absolute;
   left: 0;

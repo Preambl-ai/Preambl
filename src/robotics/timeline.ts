@@ -6,7 +6,8 @@
  * Pacing rule: the camera never stops, it slows to a drift. Copy appears during a drift
  * and is gone before the next big move.
  */
-export { clamp01, lerp, smoothstep, smootherstep, windowed } from './stage/math'
+import type { CopyBlock } from '@/story/types'
+export { clamp01, lerp, smoothstep, smootherstep, windowed } from '@/story/stage/math'
 
 /** Total scroll length of the pinned scene, in viewport heights. */
 export const SCROLL_VH = 1200
@@ -24,15 +25,6 @@ export const SCENES = [
 
 /** A point in each scene where the camera is drifting and the copy is up (stills and screenshots). */
 export const SCENE_MIDPOINTS = [0.03, 0.21, 0.395, 0.5, 0.71, 0.845, 0.945]
-
-export interface CopyBlock {
-  id: string
-  /** [fade in start, fade in end, fade out start, fade out end] */
-  win: [number, number, number, number]
-  tag?: string
-  title?: string
-  lines: string[]
-}
 
 /** Copy blocks, in order. Windows never overlap, so only one block is ever on screen. */
 export const COPY: CopyBlock[] = [
@@ -109,7 +101,6 @@ export const COPY: CopyBlock[] = [
  * Progress rail: eight bars, one per step of the story. Each lights up as it is
  * passed, and the "1" bars grow tall, so the rail reads 1010 0101 at the end.
  */
-export const RAIL_BITS = [1, 0, 1, 0, 0, 1, 0, 1] as const
 export const RAIL_STEPS = [0.0, 0.14, 0.3, 0.46, 0.62, 0.78, 0.92, 0.985]
 
 /** Story beats (all scroll-driven). Long and overlapping, so nothing ever pops. */

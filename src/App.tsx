@@ -8,8 +8,9 @@ import Footer from './components/Footer'
 import Home from './pages/Home'
 import PageMetadata from './components/PageMetadata'
 
-// The robotics page carries the 3D scene, so it loads only when someone opens it.
+// The application pages carry 3D scenes, so each loads only when someone opens it.
 const Robotics = lazy(() => import('./pages/Robotics'))
+const Drones = lazy(() => import('./pages/Drones'))
 
 export default function App() {
   const reduced = usePrefersReducedMotion()
@@ -46,6 +47,14 @@ export default function App() {
           element={
             <Suspense fallback={<div className="route-wait" />}>
               <Robotics />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/applications/drones"
+          element={
+            <Suspense fallback={<div className="route-wait" />}>
+              <Drones />
             </Suspense>
           }
         />

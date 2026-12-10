@@ -3,12 +3,12 @@ import { ScrollTrigger } from '@/lib/gsap'
 import { getLenis } from '@/lib/lenis'
 import { sceneProgress } from './progress'
 import { useIsMobile } from '@/lib/hooks'
-import { BEATS, COPY, RAIL_BITS, RAIL_STEPS, SCROLL_VH, SCROLL_VH_MOBILE, smoothstep } from './timeline'
-import { mountLabels } from './labels'
+import { BITS, smoothstep } from './stage/math'
 import Loader from './Loader'
-import RoboticsStatic from './RoboticsStatic'
-import type { Stage } from './stage/Stage'
-import './robotics.css'
+import StoryStatic from './StoryStatic'
+import type { Engine } from './stage/Engine'
+import type { StoryConfig } from './types'
+import './story.css'
 
 /** Opacity of a copy block at progress p. A window starting below 0 is visible from the first frame. */
 function blockAlpha(p: number, [a, b, c, d]: readonly [number, number, number, number]) {
@@ -16,7 +16,9 @@ function blockAlpha(p: number, [a, b, c, d]: readonly [number, number, number, n
   return inA * (1 - smoothstep(c, d, p))
 }
 
-export default function RoboticsScene() {
+/** A pinned, scroll-driven 3D story: the canvas, its copy, labels, progress rail and loader. */
+export default function StoryScene({ story }: { story: StoryConfig }) {
+  const { copy: COPY, railSteps: RAIL_STEPS } = story
   const mobile = useIsMobile()
   const mobileRef = useRef(mobile)
   mobileRef.current = mobile
@@ -38,12 +40,12 @@ export default function RoboticsScene() {
     const el = canvas.current
     const root = pin.current
     if (!el || !root || !labelsRoot.current) return
-    let world: Stage | null = null
+    let world: Engine | null = null
     let cancelled = false
-    const updateLabels = mountLabels(labelsRoot.current, () => mobileRef.current)
+    const updateLabels = story.mountLabels(labelsRoot.current, () => mobileRef.current)
     const cache = { blocks: COPY.map(() => -1), bars: RAIL_STEPS.map(() => -1), cue: -1, fade: -1 }
 
-    const onFrame = (p: number, w: Stage) => {
+    const onFrame = (p: number, w: Engine) => {
       // copy: exactly one block at a time
       COPY.forEach((b, i) => {
         const a = blockAlpha(p, b.win)
@@ -65,14 +67,14 @@ export default function RoboticsScene() {
         const bar = bars.current[i]
         if (!bar) return
         bar.style.setProperty('--lit', String(r))
-        bar.style.setProperty('--bit', String(RAIL_BITS[i]))
+        bar.style.setProperty('--bit', String(BITS[i % BITS.length]))
       })
       const c = 1 - smoothstep(0.0, 0.014, p)
       if (c !== cache.cue && cue.current) {
         cache.cue = c
         cue.current.style.opacity = String(c)
       }
-      const f = smoothstep(BEATS.fadeOut[0], BEATS.fadeOut[1], p)
+      const f = smoothstep(story.fadeOut[0], story.fadeOut[1], p)
       const fr = Math.round(f * 500) / 500
       if (fr !== cache.fade) {
         cache.fade = fr
@@ -81,15 +83,15 @@ export default function RoboticsScene() {
       updateLabels(p, w)
     }
 
-    const mod = import('./stage/Stage')
+    const mod = story.loadStage()
     // let the page and the intro copy (in its web font) paint before the GPU start-up blocks the main thread
     const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))])
     // two frames: the first paints the text, the second lets that frame reach the screen
     const frame = () => new Promise((r) => requestAnimationFrame(r))
     const painted = fonts.then(frame).then(frame).then(() => new Promise((r) => setTimeout(r, 0)))
-    Promise.all([mod, painted]).then(async ([{ Stage }]) => {
+    Promise.all([mod, painted]).then(async ([Stage]) => {
       if (cancelled) return
-      let w: Stage
+      let w: Engine
       try {
         w = await Stage.create(el, { mobile, onReady: () => setReady(true), onFrame })
       } catch {
@@ -98,7 +100,7 @@ export default function RoboticsScene() {
       }
       if (cancelled) return w.dispose()
       w.progress = () => sceneProgress.value
-      if (import.meta.env.DEV) (window as unknown as { __stage: Stage }).__stage = w
+      if (import.meta.env.DEV) (window as unknown as { __stage: Engine }).__stage = w
       // compile shaders in the background first; the loader covers the wait
       await w.warm()
       if (cancelled) return w.dispose()
@@ -122,7 +124,7 @@ export default function RoboticsScene() {
       world?.dispose()
       labelsRoot.current?.replaceChildren()
     }
-  }, [mobile])
+  }, [mobile, story])
 
   // scroll -> master progress
   useEffect(() => {
@@ -142,7 +144,7 @@ export default function RoboticsScene() {
     }
   }, [fallback])
 
-  // hold scrolling until the robot is on screen, so the first scroll moves a visible camera
+  // hold scrolling until the scene is on screen, so the first scroll moves a visible camera
   useEffect(() => {
     if (fallback) return
     let raf = 0
@@ -178,11 +180,11 @@ export default function RoboticsScene() {
     }
   }, [])
 
-  if (fallback) return <RoboticsStatic withStills={false} />
-  const vh = mobile ? SCROLL_VH_MOBILE : SCROLL_VH
+  if (fallback) return <StoryStatic story={story} withStills={false} />
+  const vh = mobile ? story.scrollVhMobile : story.scrollVh
 
   return (
-    <section ref={wrap} className="hs" style={{ height: `calc(100svh + ${vh}vh)` }} aria-label="A Preambl chip inside a robot">
+    <section ref={wrap} className="hs" style={{ height: `calc(100svh + ${vh}vh)` }} aria-label={story.label}>
       <div ref={pin} className="hs__pin">
         <canvas ref={canvas} className="hs__canvas" aria-hidden />
         <div className="hs__scrim" aria-hidden />
@@ -211,7 +213,7 @@ export default function RoboticsScene() {
         </div>
 
         <div className="hs-rail" aria-hidden>
-          {RAIL_BITS.map((_, i) => (
+          {RAIL_STEPS.map((_, i) => (
             <span
               key={i}
               ref={(n) => {

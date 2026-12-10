@@ -3,8 +3,8 @@
  * (AND gates, full adders, an XOR); nothing here depicts how weights are implemented in silicon.
  */
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, SRGBColorSpace } from 'three'
-import { RAIL_BITS } from '../timeline'
 import { SCHEM } from './dims'
+import { BITS } from './math'
 
 const SW = SCHEM.w
 const SH = SCHEM.h
@@ -264,7 +264,7 @@ export function drawSchematic(lite: boolean) {
   }
   g.fillStyle = '#F4F4F6'
   BAR_X.forEach((x, i) => {
-    const h = RAIL_BITS[i] ? 0.26 : 0.09
+    const h = BITS[i] ? 0.26 : 0.09
     const [x0, y0] = px([x - 0.0275, BAR_BOTTOM + h])
     const [x1, y1] = px([x + 0.0275, BAR_BOTTOM])
     g.fillRect(x0, y0, x1 - x0, y1 - y0)

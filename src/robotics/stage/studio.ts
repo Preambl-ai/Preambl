@@ -13,8 +13,8 @@ import {
   type Texture,
 } from 'three'
 import { FLOOR_Y, MUG, TABLE } from './dims'
-import { col } from './math'
-import { radial } from './textures'
+import { col } from '@/story/stage/math'
+import { radial } from '@/story/stage/textures'
 
 export interface Studio {
   group: Group

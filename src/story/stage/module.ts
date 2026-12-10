@@ -25,7 +25,6 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { BEATS } from '../timeline'
 import { boardLayout, substrateCaps, type Part, type Passive, type Region } from './board'
 import { BATTERY, BOARD, BOARD_Y, DIE, MEM, MEM_SIZE, PKG } from './dims'
 import { clamp01, col, glow, P, rng, smootherstep, windowed } from './math'
@@ -46,6 +45,14 @@ import {
  * The compute module in the robot's chest, built in the board frame (board surface in xz,
  * the die facing +y). The stage stands it upright. The die itself is part of the chip.
  */
+/** The scroll windows the module animates over. */
+export interface ModuleBeats {
+  heatsinkOff: readonly [number, number]
+  lidOff: readonly [number, number]
+  /** weights flowing from memory to the processor: in, in, out, out */
+  streams: readonly [number, number, number, number]
+}
+
 export interface Module {
   group: Group
   textures: Texture[]
@@ -126,7 +133,7 @@ class Helix extends Curve<Vector3> {
   }
 }
 
-export function buildModule(mobile: boolean): Module {
+export function buildModule(mobile: boolean, BEATS: ModuleBeats): Module {
   const group = new Group()
   group.name = 'module'
   const textures: Texture[] = []

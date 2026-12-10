@@ -16,7 +16,6 @@ import {
   type MeshPhysicalMaterialParameters,
   type Texture,
 } from 'three'
-import { BEATS } from '../timeline'
 import {
   CELL_TONES,
   PATTERN,
@@ -38,6 +37,19 @@ import { COMPARE_AT, DIE, SCHEM, U } from './dims'
 import { clamp01, col, lerp, rng, smootherstep, smoothstep } from './math'
 import { BAR_BOTTOM, BAR_X, BUS_Y, GATE_BOT, GATE_TOP, drawPanel, drawSchematic, type Pt } from './schematic'
 import { softRect } from './textures'
+
+type Win = readonly [number, number]
+/** The scroll windows the chip animates over. */
+export interface ChipBeats {
+  stack: Win
+  clear: Win
+  explode: Win
+  peel: readonly [Win, Win, Win]
+  rise: Win
+  schematic: Win
+  sweep: Win
+  compare: Win
+}
 
 export interface Chip {
   group: Group
@@ -225,7 +237,7 @@ function slab(list: Seg[], y0: number, th: number, mat: MeshStandardMaterial, rx
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
 /** Builds the chip in short steps, so painting its textures never holds up a frame for long. */
-export async function buildChip(mobile: boolean): Promise<Chip> {
+export async function buildChip(mobile: boolean, B: ChipBeats): Promise<Chip> {
   const group = new Group()
   group.name = 'chip'
   const textures: Texture[] = []
@@ -511,7 +523,6 @@ export async function buildChip(mobile: boolean): Promise<Chip> {
   const anchors: Record<string, Vector3> = { die: new Vector3(DIE.w * 0.36, 0, DIE.d * 0.5) }
   for (const k of Object.keys(anchorUnits)) anchors[k] = new Vector3()
 
-  const B = BEATS
   const update = (p: number, t: number, dist: number) => {
     // die -> tiles in detail: the tile texture takes over as the die texture runs out of pixels
     const tileOp = smoothstep(0.012, 0.005, dist)

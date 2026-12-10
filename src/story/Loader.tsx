@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { RAIL_BITS } from './timeline'
+import { BITS } from './stage/math'
 
 /**
  * Eight bars step in one at a time, like a signal arriving, and settle into the logo (1010 0101).
@@ -31,7 +31,7 @@ export default function Loader({ ready, onDone }: { ready: boolean; onDone: () =
     <div className={`hs-loader ${leaving ? 'is-leaving' : ''}`} role="status" aria-live="polite" aria-busy={!ready}>
       <span className="sr-only">Loading</span>
       <div className="hs-loader__bars" aria-hidden>
-        {RAIL_BITS.map((bit, i) => (
+        {BITS.map((bit, i) => (
           <span key={i} className={`hs-loader__bar ${i < count ? 'is-in' : ''} ${bit ? 'is-one' : ''}`} />
         ))}
       </div>

@@ -1,45 +1,59 @@
 import { Box3, Vector3 } from 'three'
-import { BEATS, windowed } from './timeline'
-import type { Stage } from './stage/Stage'
+import { windowed } from './stage/math'
+import type { Engine } from './stage/Engine'
+
+type Win4 = readonly [number, number, number, number]
 
 /**
  * Small monospace annotations with 1px leader lines, the same in every scene.
  * Each label is pinned to a point in the 3D world and positioned in CSS pixels every frame.
  */
-interface LabelDef {
+export interface LabelDef {
   id: string
   text: string
-  anchor: (w: Stage) => Vector3 | undefined
+  anchor: (w: Engine) => Vector3 | undefined
   /** Offset from the anchor to the label, in px (desktop). Mobile uses a scaled copy. */
   dx: number
   dy: number
   /** Optional offsets for narrow screens (px). */
   m?: [number, number]
-  win: readonly [number, number, number, number]
+  win: Win4
   /** Hide on narrow screens when the scene would get crowded. */
   desktopOnly?: boolean
 }
 
-const GATES_IN = BEATS.gateLabels
+/** The scroll windows of the board and chip labels. */
+export interface BoardLabelBeats {
+  partLabels: Win4
+  streamLabel: Win4
+  dieLabel: Win4
+  gateLabels: Win4
+  /** when the result label comes in (it goes with the other gate labels) */
+  resultIn: readonly [number, number]
+}
 
-export const LABELS: LabelDef[] = [
-  { id: 'memory', text: 'Memory', anchor: (w) => w.anchors['module.memory'], dx: 70, dy: -64, m: [-36, 56], win: BEATS.partLabels },
-  { id: 'processor', text: 'Processor', anchor: (w) => w.anchors['module.processor'], dx: -60, dy: -80, win: BEATS.partLabels },
-  { id: 'battery', text: 'Battery', anchor: (w) => w.anchors['module.battery'], dx: 70, dy: 40, m: [40, 50], win: BEATS.partLabels },
-  { id: 'stream', text: 'weights: fetched from memory, every inference', anchor: (w) => w.anchors['module.stream'], dx: 70, dy: 70, win: BEATS.streamLabel },
-  { id: 'die', text: 'Processor die', anchor: (w) => w.anchors['chip.die'], dx: 70, dy: 50, m: [30, 60], win: BEATS.dieLabel },
-  { id: 'weight', text: 'Weight 1010 0101', anchor: (w) => w.anchors['chip.weight'], dx: 64, dy: -36, win: GATES_IN },
-  { id: 'input', text: 'Input', anchor: (w) => w.anchors['chip.input'], dx: 0, dy: -44, win: GATES_IN },
-  { id: 'and', text: 'AND', anchor: (w) => w.anchors['chip.and'], dx: -54, dy: 0, win: GATES_IN },
-  { id: 'adder', text: 'Full adder', anchor: (w) => w.anchors['chip.adder'], dx: 64, dy: 0, win: GATES_IN, desktopOnly: true },
-  { id: 'xor', text: 'XOR', anchor: (w) => w.anchors['chip.xor'], dx: 64, dy: 10, win: GATES_IN },
-  { id: 'result', text: 'Result', anchor: (w) => w.anchors['chip.result'], dx: 0, dy: 40, win: [0.886, 0.891, BEATS.gateLabels[2], BEATS.gateLabels[3]] },
-]
+/** Labels for the compute module and the chip, shared by every story. Offsets can be overridden by id. */
+export function boardLabels(B: BoardLabelBeats, over: Record<string, Partial<LabelDef>> = {}): LabelDef[] {
+  const G = B.gateLabels
+  const defs: LabelDef[] = [
+    { id: 'memory', text: 'Memory', anchor: (w) => w.anchors['module.memory'], dx: 70, dy: -64, m: [-36, 56], win: B.partLabels },
+    { id: 'processor', text: 'Processor', anchor: (w) => w.anchors['module.processor'], dx: -60, dy: -80, win: B.partLabels },
+    { id: 'battery', text: 'Battery', anchor: (w) => w.anchors['module.battery'], dx: 70, dy: 40, m: [40, 50], win: B.partLabels },
+    { id: 'stream', text: 'weights: fetched from memory, every inference', anchor: (w) => w.anchors['module.stream'], dx: 70, dy: 70, win: B.streamLabel },
+    { id: 'die', text: 'Processor die', anchor: (w) => w.anchors['chip.die'], dx: 70, dy: 50, m: [30, 60], win: B.dieLabel },
+    { id: 'weight', text: 'Weight 1010 0101', anchor: (w) => w.anchors['chip.weight'], dx: 64, dy: -36, win: G },
+    { id: 'input', text: 'Input', anchor: (w) => w.anchors['chip.input'], dx: 0, dy: -44, win: G },
+    { id: 'and', text: 'AND', anchor: (w) => w.anchors['chip.and'], dx: -54, dy: 0, win: G },
+    { id: 'adder', text: 'Full adder', anchor: (w) => w.anchors['chip.adder'], dx: 64, dy: 0, win: G, desktopOnly: true },
+    { id: 'xor', text: 'XOR', anchor: (w) => w.anchors['chip.xor'], dx: 64, dy: 10, win: G },
+    { id: 'result', text: 'Result', anchor: (w) => w.anchors['chip.result'], dx: 0, dy: 40, win: [B.resultIn[0], B.resultIn[1], G[2], G[3]] },
+  ]
+  return defs.map((d) => ({ ...d, ...over[d.id] }))
+}
 
 /** Builds the label DOM inside `root` and returns a per-frame updater. */
-export function mountLabels(root: HTMLElement, mobile: () => boolean) {
-  const bracket = mountBracket(root)
-  const els = LABELS.map((def) => {
+export function createLabels(root: HTMLElement, defs: LabelDef[], mobile: () => boolean) {
+  const els = defs.map((def) => {
     const el = document.createElement('div')
     el.className = 'hs-label'
     el.setAttribute('aria-hidden', 'true')
@@ -58,8 +72,7 @@ export function mountLabels(root: HTMLElement, mobile: () => boolean) {
   })
   const pt = { x: 0, y: 0, behind: false }
 
-  return (p: number, world: Stage) => {
-    bracket(p, world)
+  return (p: number, world: Engine) => {
     const m = mobile()
     const k = m ? 0.6 : 1
     for (const L of els) {
@@ -106,21 +119,23 @@ export function mountLabels(root: HTMLElement, mobile: () => boolean) {
 }
 
 /**
- * The recognition bracket: four corner marks that close in around the mug while the robot
+ * The recognition bracket: four corner marks that close in around an object while the machine
  * works out what it is, with the result in the same mono type as the labels.
+ * `box` gives the object's bounds in world space.
  */
-function mountBracket(root: HTMLElement) {
+export function createBracket(root: HTMLElement, text: string, win: Win4, box: (w: Engine) => Box3 | Vector3[]) {
   const el = document.createElement('div')
   el.className = 'hs-bracket'
   el.setAttribute('aria-hidden', 'true')
-  el.innerHTML = '<i></i><i></i><i></i><i></i><span class="hs-label__text">mug</span>'
+  el.innerHTML = '<i></i><i></i><i></i><i></i><span class="hs-label__text"></span>'
+  ;(el.querySelector('.hs-label__text') as HTMLElement).textContent = text
   root.appendChild(el)
-  const box = new Box3()
+  const b = new Box3()
   const corner = new Vector3()
   const pt = { x: 0, y: 0, behind: false }
   let shown = false
-  return (p: number, world: Stage) => {
-    const a = windowed(p, ...BEATS.classify)
+  return (p: number, world: Engine) => {
+    const a = windowed(p, ...win)
     if (a < 0.001) {
       if (shown) {
         el.style.visibility = 'hidden'
@@ -129,21 +144,24 @@ function mountBracket(root: HTMLElement) {
       }
       return
     }
-    box.copy(world.studio.mugBox)
+    const src = box(world)
+    const pts = Array.isArray(src) ? src : null
+    if (!pts) b.copy(src as Box3)
     let x0 = Infinity
     let y0 = Infinity
     let x1 = -Infinity
     let y1 = -Infinity
     for (let i = 0; i < 8; i++) {
-      corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z)
+      if (pts) corner.copy(pts[i])
+      else corner.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)
       world.project(corner, pt)
       x0 = Math.min(x0, pt.x)
       y0 = Math.min(y0, pt.y)
       x1 = Math.max(x1, pt.x)
       y1 = Math.max(y1, pt.y)
     }
-    // the marks start loose and settle onto the mug as the bracket fades in
-    const rise = Math.min(1, (p - BEATS.classify[0]) / (BEATS.classify[1] - BEATS.classify[0]))
+    // the marks start loose and settle onto the object as the bracket fades in
+    const rise = Math.min(1, (p - win[0]) / (win[1] - win[0]))
     const pad = 10 + 18 * (1 - Math.max(0, rise))
     el.style.visibility = 'visible'
     el.style.opacity = a.toFixed(3)

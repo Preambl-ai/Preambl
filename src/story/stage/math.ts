@@ -10,6 +10,9 @@ export const P = {
   white: '#ffffff',
 } as const
 
+/** Preambl's mark as bits: 1010 0101. The loader, the progress rail and the weight bars all use it. */
+export const BITS = [1, 0, 1, 0, 0, 1, 0, 1] as const
+
 export const col = (hex: string) => new Color(hex)
 /** A colour pushed past 1.0, so it reaches the bloom threshold. Only LEDs and pulses use this. */
 export const glow = (hex: string, k: number) => new Color(hex).multiplyScalar(k)
