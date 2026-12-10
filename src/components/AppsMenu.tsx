@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router-dom'
 export const APPLICATIONS = [
   { to: '/applications/robotics', name: 'Robotics', text: 'A Preambl chip inside a robot' },
   { to: '/applications/drones', name: 'Drones', text: 'A Preambl chip inside a drone' },
+  { to: '/applications/instruments', name: 'Instruments', text: 'Signals read at the sensor' },
 ] as const
 
 /**

@@ -11,6 +11,7 @@ import PageMetadata from './components/PageMetadata'
 // The application pages carry 3D scenes, so each loads only when someone opens it.
 const Robotics = lazy(() => import('./pages/Robotics'))
 const Drones = lazy(() => import('./pages/Drones'))
+const Instruments = lazy(() => import('./pages/Instruments'))
 
 export default function App() {
   const reduced = usePrefersReducedMotion()
@@ -55,6 +56,14 @@ export default function App() {
           element={
             <Suspense fallback={<div className="route-wait" />}>
               <Drones />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/applications/instruments"
+          element={
+            <Suspense fallback={<div className="route-wait" />}>
+              <Instruments />
             </Suspense>
           }
         />

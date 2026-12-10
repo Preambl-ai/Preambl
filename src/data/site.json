@@ -14,6 +14,10 @@
     "/applications/drones": {
       "title": "Drones | Preambl",
       "description": "Where a Preambl chip fits inside a drone, and what it changes."
+    },
+    "/applications/instruments": {
+      "title": "Instruments | Preambl",
+      "description": "Hardware that helps a sensing instrument interpret its signals where they are captured."
     }
   }
 }

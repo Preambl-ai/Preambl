@@ -133,7 +133,13 @@ class Helix extends Curve<Vector3> {
   }
 }
 
-export function buildModule(mobile: boolean, BEATS: ModuleBeats): Module {
+/** What differs between machines: whether the board has its own battery, and the mark on the processor's lid. */
+export interface ModuleOptions {
+  battery?: boolean
+  lidMark?: string
+}
+
+export function buildModule(mobile: boolean, BEATS: ModuleBeats, opts: ModuleOptions = {}): Module {
   const group = new Group()
   group.name = 'module'
   const textures: Texture[] = []
@@ -269,7 +275,7 @@ export function buildModule(mobile: boolean, BEATS: ModuleBeats): Module {
   const substrate = add(new Mesh(new BoxGeometry(PKG.substrate, PKG.substrateT, PKG.substrate), [subSide, subSide, subTop, subSide, subSide, subSide]))
   substrate.position.y = -DIE.t - PKG.substrateT / 2
 
-  const lTex = lidTexture()
+  const lTex = lidTexture(opts.lidMark)
   textures.push(lTex)
   const lidSide = std('#BCBBC2', 0.3, 1)
   const lidTop = new MeshStandardMaterial({ color: col('#C2C1C7'), map: lTex, roughness: 0.26, metalness: 1 })
@@ -451,30 +457,32 @@ export function buildModule(mobile: boolean, BEATS: ModuleBeats): Module {
   )
 
   // the battery pack, below the board, held by two straps, wired up to the board's connector
-  const bTex = batteryTexture()
-  textures.push(bTex)
-  const bSide = std('#201F26', 0.72, 0.1)
-  const bFront = new MeshStandardMaterial({ map: bTex, roughness: 0.7, metalness: 0.1 })
   const bY = BOARD_Y - BOARD.t - 0.004 + BATTERY.t / 2
   const bFrontY = bY + BATTERY.t / 2
-  add(new Mesh(new RoundedBoxGeometry(BATTERY.w, BATTERY.t, BATTERY.d, 3, 0.004), [bSide, bSide, bFront, bSide, bSide, bSide])).position.set(0, bY, BATTERY.z)
-  const strap = std('#8F8E96', 0.38, 0.9)
-  for (const sx of [-1, 1]) add(new Mesh(new BoxGeometry(0.009, BATTERY.t + 0.0012, BATTERY.d + 0.0012), strap)).position.set(sx * 0.08, bY, BATTERY.z)
-  const bConnZ = BATTERY.z - BATTERY.d / 2 + 0.0045
-  add(new Mesh(new BoxGeometry(0.009, 0.004, 0.006), connMat)).position.set(-0.035, bFrontY + 0.002, bConnZ)
-  const wireMats = [std('#1a191f', 0.55, 0.1), std('#4a4856', 0.5, 0.1), std('#1a191f', 0.55, 0.1), std('#D4D3D9', 0.5, 0.05)]
-  for (let k = 0; k < 4; k++) {
-    const x = -0.035 + (k - 1.5) * 0.0016
-    wire(
-      [
-        [x, top + 0.003, 0.0688],
-        [x, top + 0.0047, 0.0745],
-        [x, bFrontY - 0.0047, 0.0815],
-        [x, bFrontY + 0.002, bConnZ - 0.003],
-      ],
-      0.00075,
-      wireMats[k],
-    )
+  if (opts.battery ?? true) {
+    const bTex = batteryTexture()
+    textures.push(bTex)
+    const bSide = std('#201F26', 0.72, 0.1)
+    const bFront = new MeshStandardMaterial({ map: bTex, roughness: 0.7, metalness: 0.1 })
+    add(new Mesh(new RoundedBoxGeometry(BATTERY.w, BATTERY.t, BATTERY.d, 3, 0.004), [bSide, bSide, bFront, bSide, bSide, bSide])).position.set(0, bY, BATTERY.z)
+    const strap = std('#8F8E96', 0.38, 0.9)
+    for (const sx of [-1, 1]) add(new Mesh(new BoxGeometry(0.009, BATTERY.t + 0.0012, BATTERY.d + 0.0012), strap)).position.set(sx * 0.08, bY, BATTERY.z)
+    const bConnZ = BATTERY.z - BATTERY.d / 2 + 0.0045
+    add(new Mesh(new BoxGeometry(0.009, 0.004, 0.006), connMat)).position.set(-0.035, bFrontY + 0.002, bConnZ)
+    const wireMats = [std('#1a191f', 0.55, 0.1), std('#4a4856', 0.5, 0.1), std('#1a191f', 0.55, 0.1), std('#D4D3D9', 0.5, 0.05)]
+    for (let k = 0; k < 4; k++) {
+      const x = -0.035 + (k - 1.5) * 0.0016
+      wire(
+        [
+          [x, top + 0.003, 0.0688],
+          [x, top + 0.0047, 0.0745],
+          [x, bFrontY - 0.0047, 0.0815],
+          [x, bFrontY + 0.002, bConnZ - 0.003],
+        ],
+        0.00075,
+        wireMats[k],
+      )
+    }
   }
 
   /* ---- weights on the move: the bus traces light up and pulses run along them ---- */

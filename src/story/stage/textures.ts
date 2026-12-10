@@ -160,7 +160,7 @@ export function packageTexture() {
 }
 
 /** The heat spreader's top: fine machining rings and an engraved name. Multiplies the metal colour. */
-export function lidTexture() {
+export function lidTexture(mark = 'PREAMBL') {
   const N = 512
   const [c, g] = canvas(N, N)
   g.fillStyle = '#ffffff'
@@ -176,7 +176,7 @@ export function lidTexture() {
   g.font = `700 ${N * 0.085}px "JetBrains Mono", ui-monospace, monospace`
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.fillText('PREAMBL', N / 2, N * 0.64)
+  g.fillText(mark, N / 2, N * 0.64)
   g.lineWidth = N * 0.008
   g.strokeStyle = 'rgba(30,42,66,0.42)'
   g.strokeRect(N * 0.3, N * 0.72, N * 0.4, 0)
